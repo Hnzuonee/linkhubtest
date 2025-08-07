@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VIP Linkhub</title>
+<style>
+  :root { --brand:#ff2d8b; --dark:#111; --light:#fff; font-family:system-ui,-apple-system; }
+  body{margin:0;color:var(--dark);background:var(--light);}
+  /* hero */
+  .hero{position:relative;height:55vh;max-height:640px;overflow:hidden;}
+  .hero img{width:100%;height:100%;object-fit:cover;}
+  .headline{position:absolute;top:16px;left:16px;font-size:1.05rem;font-weight:600;
+            padding:.35rem .6rem;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;}
+  /* CTA panel */
+  .cta-box{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);text-align:center}
+  .cta-box button{background:var(--brand);color:#fff;font-size:1.15rem;font-weight:700;
+                  padding:.9rem 2.2rem;border:none;border-radius:40px;width:88vw;max-width:320px;
+                  box-shadow:0 4px 10px rgba(0,0,0,.35);display:block;margin:0 auto;}
+  .cta-box button small{display:block;font-weight:400;font-size:.75rem;opacity:.8;}
+  .meta{margin-top:.55rem;font-size:.82rem;color:#fff;text-shadow:0 1px 2px #000;}
+  /* badge & social proof */
+  .info{padding:.85rem 1rem .6rem;text-align:center;font-size:.82rem;}
+  .info span{display:inline-block;margin:.15rem .4rem;}
+  .trust{background:#f5f5f5;padding:.35rem .75rem;border-radius:99px;font-size:.76rem;}
+  /* accordion */
+  details{padding:0 1rem;border-top:1px solid #eee;}
+  summary{list-style:none;padding:.9rem 0;font-weight:600;cursor:pointer;display:flex;align-items:center;}
+  summary::after{content:"›";margin-left:auto;transform:rotate(90deg);transition:.2s;}
+  details[open] summary::after{transform:rotate(-90deg);}
+  /* sticky bar */
+  .sticky{position:fixed;bottom:0;left:0;width:100%;padding:.7rem 1rem;background:rgba(0,0,0,.85);
+          color:#fff;font-size:.85rem;text-align:center;display:none;}
+  /* toast */
+  .toast{position:fixed;top:68px;right:-320px;max-width:260px;background:var(--brand);color:#fff;
+         padding:.6rem .9rem;border-radius:8px;font-size:.8rem;box-shadow:0 4px 10px rgba(0,0,0,.35);
+         transition:transform .4s;transform:translateX(0);}
+  .toast.show{transform:translateX(-100%);}
+  /* progress bar */
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--brand);transition:width .35s;}
+  /* small util */
+  @media(prefers-color-scheme:dark){body{background:#000;color:#ddd}.trust{background:#222;color:#eee}}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<section class="hero">
+  <img src="HERO.jpg" alt="Modelka" loading="lazy"/>
+  <div class="headline" id="geoHeadline">V Praze se dnes připojilo 128 fanoušků</div>
+
+  <div class="cta-box">
+      <button id="ctaBtn">Odemknout – 🇨🇿
+        <small>⬈ otevře se v Safari/Chrome</small>
+      </button>
+      <div class="meta">
+        <span id="countdown">14:59</span> • 
+        <span id="spots">Zbývá 37 míst</span>
+      </div>
+  </div>
+</section>
+
+<div class="info">
+  <span>🚀 5 700+ už uvnitř</span>
+  <span class="trust">🔒 Bez reklam · 100 % soukromí</span>
+</div>
+
+<details>
+  <summary>Profil modelky</summary>
+  <ul style="margin:0 0 1rem 0;padding-left:1rem;font-size:.85rem;line-height:1.45">
+    <li>Výška: 170 cm</li>
+    <li>Oči: Zelené</li>
+    <li>Vlasy: Brunette</li>
+    <li>Míry: 90‑60‑90 cm</li>
+    <li>Postava: Atletická</li>
+  </ul>
+</details>
+
+<div class="sticky" id="stickyBar">
+  Odemkni přístup – stránka se otevře v prohlížeči mimo Instagram
+</div>
+
+<div class="toast" id="toast">Nový fanoušek z Brna právě odemkl VIP 🎉</div>
+
+<script>
+/* ---------- Config ---------- */
+const REAL_URL      = 'https://example.com/go';   // finální redirect
+const COUNT_MINUTES = 15;                         // délka nepřerušitelného odpočtu
+const START_SPOTS   = 37;                         // initial scarcity
+/* ---------- Utils ---------- */
+const qs = s=>document.querySelector(s);
+function isIG(){return /instagram/i.test(navigator.userAgent);}
+function pad(n){return n<10?'0'+n:n;}
+/* ---------- Countdown (digit‑flip minimal) ---------- */
+const key='vipCountdownTarget', target=(()=>{
+  let t=localStorage.getItem(key);
+  if(!t){t=Date.now()+COUNT_MINUTES*60*1e3;localStorage.setItem(key,t);}
+  return +t;
+})();
+function tick(){
+  const diff=Math.max(target-Date.now(),0);
+  const m=Math.floor(diff/6e4),s=Math.floor(diff%6e4/1e3);
+  qs('#countdown').textContent=`${pad(m)}:${pad(s)}`;
+  if(!diff) localStorage.removeItem(key);
+}
+setInterval(tick,1e3);tick();
+/* ---------- Scarcity spots ---------- */
+let spots=START_SPOTS;
+qs('#spots').textContent=`Zbývá ${spots} míst`;
+/* ---------- CTA click ---------- */
+qs('#ctaBtn').addEventListener('click',()=>{
+  // toast micro‑copy
+  showToast('⏳ Připravuji VIP zážitek…');
+  // progress
+  qs('#progress').style.width='100%';
+  // fake delay 800 ms
+  setTimeout(()=>{
+    if(isIG()){
+      // encourage open in browser
+      qs('#stickyBar').style.display='block';
+      // safari/chrome open
+      window.open(REAL_URL,'_blank');
+    } else {
+      window.location.href=REAL_URL;
+    }
+  },800);
+});
+/* ---------- Sticky bar only for IG ---------- */
+if(isIG()) qs('#stickyBar').style.display='block';
+/* ---------- Real‑time fake slide‑in toast ---------- */
+function showToast(txt){
+  const el=qs('#toast');el.textContent=txt;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),4500);
+}
+setInterval(()=>showToast(`⚡️ Uživatel z ${['Plzně','Ostravy','Brna'][Math.floor(Math.random()*3)]} právě vstoupil`),
+            20000+Math.random()*15000);
+/* ---------- Dynamic BG (day / night) ---------- */
+(function(){
+   const h=(new Date).getHours();
+   if(h>18||h<6) document.body.style.background='radial-gradient(circle at top,#111 0%,#000 100%)';
+})();
+/* ---------- Scarcity decrement each view ---------- */
+if(!sessionStorage.getItem('v')){
+  spots--;qs('#spots').textContent=`Zbývá ${spots} míst`;sessionStorage.setItem('v',1);
+}
+</script>
+</body>
+</html>
